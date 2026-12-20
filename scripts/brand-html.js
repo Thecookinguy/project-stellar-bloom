@@ -63,7 +63,7 @@ replaceOnce('</body>', `
   #stellar-quality label {display:block;color:#e0d4ff;font-weight:600;}
   #stellar-quality label + select {width:100%;}
   #stellar-quality small[hidden] {display:none;}
-  #stellar-quality .panel {width:min(224px,calc(100vw - 42px));}
+  #stellar-quality .panel {width:min(264px,calc(100vw - 42px));}
   #stellar-quality :is(select,small) + label {margin-top:12px;}
   #stellar-quality #stellar-apply {width:100%;background:#58449f;color:white;border-color:#9986ff;}
   #stellar-quality #stellar-apply:disabled {display:none;}
@@ -76,31 +76,36 @@ replaceOnce('</body>', `
 <details id="stellar-quality">
   <summary>Display</summary>
   <div class="panel">
-    <label for="stellar-profile">Render / simulation chunks</label>
+    <label for="stellar-profile">Stellar profile</label>
     <select id="stellar-profile">
-      <option value="">In-game settings</option>
-      <option value="lite">Stellar Lite · 2 / 2</option>
-      <option value="balanced">Stellar Balanced · 6 / 4</option>
-      <option value="extreme">Stellar Extreme · 8 / 6</option>
+      <option value="auto">Auto</option>
+      <option value="lite">Ultra Lite · 2 / 2</option>
+      <option value="compact">Lite · 4 / 3</option>
+      <option value="balanced">Balanced · 6 / 4</option>
+      <option value="extreme">Performance · 8 / 6</option>
+      <option value="manual">In-game distances</option>
     </select>
+    <small id="profile-info" role="status"></small>
     <label for="stellar-quality-select">Resolution</label>
     <select id="stellar-quality-select">
       <option value="auto">Auto</option>
-      <option value="ultralite">Performance · 640×360</option>
-      <option value="lite">Clear · 960×540</option>
-      <option value="balanced">Balanced · 1280×720</option>
+      <option value="ultralite">640×360</option>
+      <option value="lite">960×540</option>
+      <option value="balanced">1280×720</option>
+      <option value="hd900">1600×900</option>
       <option value="hd1080">Full HD · 1920×1080</option>
       <option value="fullresolution">Native resolution</option>
     </select>
     <small id="quality-warning" role="status" hidden>Higher resolutions can lower FPS or cause a crash.</small>
     <label for="pack-mode">Models and textures</label>
     <select id="pack-mode">
-      <option value="">Auto · Fast on Lite</option>
+      <option value="">Follow profile</option>
       <option value="fast">Fast</option>
       <option value="full">Full detail</option>
     </select>
     <small id="pack-info"></small>
     <button type="button" id="stellar-apply" disabled>Apply and reload</button>
+    <button type="button" id="profile-reset">Reset to Auto</button>
     <small>Alt+H · Minimal HUD</small>
     <button type="button" id="stellar-meter" aria-pressed="false">Show terrain stats</button>
     <button type="button" id="stellar-hide-overlay">Hide panel · Ctrl+Shift+H</button>
@@ -109,20 +114,47 @@ replaceOnce('</body>', `
 <script>
 (function () {
   var key = "stellarQuality";
-  var modes = ["ultralite", "lite", "balanced", "hd1080", "fullresolution"];
+  // Stable URL codes preserve 26.2 bookmarks. No hardware data is stored.
+  var presets = {
+    lite: ["Ultra Lite", "2 / 2", "lite", true],
+    compact: ["Lite", "4 / 3", "balanced", true],
+    balanced: ["Balanced", "6 / 4", "hd900", false],
+    extreme: ["Performance", "8 / 6", "fullresolution", false]
+  };
+  var labels = {ultralite:"360p", lite:"540p", balanced:"720p", hd900:"900p", hd1080:"1080p", fullresolution:"Native"};
+  var modes = Object.keys(labels);
+  var nav = window.navigator || {};
+  var mem = Number(nav.deviceMemory) || 0;
+  var cores = Number(nav.hardwareConcurrency) || 0;
+  var detected = (mem && mem <= 2) || (cores && cores <= 4 && (!mem || mem <= 4)) ? "lite"
+      : (mem && mem <= 4) || cores <= 6 ? "compact"
+      : cores >= 12 && mem >= 8 ? "extreme" : "balanced";
   var params = new URLSearchParams(location.search);
-  var mode = modes.find(function (name) { return params.has(name); }) || "auto";
-  try {
-    if (mode === "auto" && params.has("auto")) localStorage.setItem(key, "auto");
-    if (mode === "auto" && !params.has("auto")) {
-      var saved = localStorage.getItem(key);
-      if (modes.indexOf(saved) >= 0) {
-        params.set(saved, "1");
-        location.replace(location.pathname + "?" + params.toString() + location.hash);
-        return;
-      }
-    }
-  } catch (e) {}
+  var reset = params.has("auto");
+  if (reset) {
+    try {
+      localStorage.setItem(key,"auto");
+      localStorage.setItem(key+"Profile","auto");
+      localStorage.setItem(key+"Pack","");
+    } catch (e) {}
+  }
+  function choice(param, storage, valid, fallback) {
+    var value = param;
+    try {
+      if (value === null && !reset) value = localStorage.getItem(storage);
+    } catch (e) {}
+    return valid.indexOf(value) >= 0 ? value : fallback;
+  }
+  var active = choice(params.get("profile"),key+"Profile",Object.keys(presets).concat(["manual"]),"auto");
+  var packMode = choice(params.get("packmode"),key+"Pack",["full","fast"],"");
+  var mode = choice(modes.find(function (name) {return params.has(name);}) || null,key,modes,"auto");
+  function resolve(value, quality, detail) {
+    var code = value === "auto" ? detected : value;
+    var preset = presets[code] || presets[detected];
+    return {profile:code, resolution:quality === "auto" ? preset[2] : quality,
+      fast:detail === "fast" || (!detail && code !== "manual" && preset[3])};
+  }
+  window.__gameDisplay26 = resolve(active,mode,packMode);
   var select = document.getElementById("stellar-quality-select");
   var overlay = document.getElementById("stellar-quality");
   function startAutoHide() {
@@ -178,34 +210,46 @@ replaceOnce('</body>', `
   });
   var profile = document.getElementById("stellar-profile");
   var apply = document.getElementById("stellar-apply");
-  var active = params.get("profile");
-  if (["lite","balanced","extreme"].indexOf(active) < 0) active = "";
   var packs = document.getElementById("pack-mode");
-  var packMode = params.get("packmode");
-  if (packMode !== "fast" && packMode !== "full") packMode = "";
+  var summary = document.getElementById("profile-info");
+  var defaults = document.getElementById("profile-reset");
   packs.value = packMode;
   profile.value = active;
   select.value = mode;
   function checkChanges() {
-    var fast = packs.value === "fast" || (!packs.value && profile.value === "lite");
+    var display = resolve(profile.value,select.value,packs.value);
+    var preset = presets[display.profile];
+    var fast = display.fast;
+    summary.textContent = (preset ? preset[0] + " · " + preset[1] + " chunks" : "In-game distances") +
+      " · " + labels[display.resolution] + (fast ? " · Fast" : " · Full");
+    defaults.disabled = profile.value === "auto" && select.value === "auto" && !packs.value;
+
     document.getElementById("pack-info").textContent = fast
       ? "Fewer distant item copies. No blending between texture frames."
       : "Original item stacks and texture animations.";
-    document.getElementById("quality-warning").hidden = ["balanced","hd1080","fullresolution"].indexOf(select.value) < 0;
+    document.getElementById("quality-warning").hidden = modes.indexOf(display.resolution) <= modes.indexOf(presets[detected][2]);
     apply.disabled = profile.value === active && select.value === mode && packs.value === packMode;
   }
   checkChanges();
   packs.addEventListener("change", checkChanges);
   select.addEventListener("change", checkChanges);
   profile.addEventListener("change", checkChanges);
+  defaults.addEventListener("click", function () {
+    profile.value = "auto"; select.value = "auto"; packs.value = "";
+    checkChanges();
+  });
   apply.addEventListener("click", function () {
-    if (profile.value) params.set("profile", profile.value);
+    if (profile.value !== "auto") params.set("profile", profile.value);
     else params.delete("profile");
     if (packs.value) params.set("packmode", packs.value);
     else params.delete("packmode");
     params.delete("auto");
     var next = select.value;
-    try { localStorage.setItem(key, next); } catch (e) {}
+    try {
+      localStorage.setItem(key, next);
+      localStorage.setItem(key+"Profile", profile.value);
+      localStorage.setItem(key+"Pack", packs.value);
+    } catch (e) { params.set("auto","1"); }
     modes.forEach(function (name) { params.delete(name); });
     if (next !== "auto") params.set(next, "1");
     location.assign(location.pathname + (params.toString() ? "?" + params.toString() : "") + location.hash);

@@ -6,27 +6,35 @@ Aura reference build, and holds our build automation and patches.
 
 Play: https://thecookinguy.github.io/project-stellar-bloom/
 
-## Distance profiles
+## Automatic profiles
 
-Open Display to choose a profile independently of resolution. Apply and reload
-before joining a server, or bookmark a profile below.
+Open **Display** before joining. Auto chooses a profile at launch using approximate
+browser memory and logical processor count. These hints stay on the device.
+The summary shows render and simulation distances in chunks, resolution and pack detail.
 
-| Profile | Render distance | Simulation distance |
-| --- | ---: | ---: |
-| [Stellar Lite](https://thecookinguy.github.io/project-stellar-bloom/?profile=lite) | 2 chunks | 2 chunks |
-| [Stellar Balanced](https://thecookinguy.github.io/project-stellar-bloom/?profile=balanced) | 6 chunks | 4 chunks |
-| [Stellar Extreme](https://thecookinguy.github.io/project-stellar-bloom/?profile=extreme) | 8 chunks | 6 chunks |
+| Profile | Render | Simulation | Resolution limit | Pack detail |
+| --- | ---: | ---: | --- | --- |
+| [Ultra Lite](https://thecookinguy.github.io/project-stellar-bloom/?profile=lite) | 2 | 2 | 540p | Fast |
+| [Lite](https://thecookinguy.github.io/project-stellar-bloom/?profile=compact) | 4 | 3 | 720p | Fast |
+| [Balanced](https://thecookinguy.github.io/project-stellar-bloom/?profile=balanced) | 6 | 4 | 900p | Full |
+| [Performance](https://thecookinguy.github.io/project-stellar-bloom/?profile=extreme) | 8 | 6 | Native | Full |
 
-Choose In-game settings for manual control. A profile sets both distances each
-time it loads. Multiplayer servers control simulation and how much terrain they send.
+Auto uses Ultra Lite at 2 GiB or below, or with up to four logical processors
+and up to 4 GiB or unknown memory. It uses Lite for other devices with up to
+4 GiB, up to six logical processors or unknown processor count. Performance
+requires at least 12 logical processors and 8 GiB reported memory. Remaining
+devices use Balanced. These are starting points. Browser limits, graphics hardware
+and server conditions affect performance.
+
+Override the profile, resolution or pack detail independently and choose
+**Apply and reload**. Each project saves its own choices when storage is available.
+Explicit URL choices take priority. The legacy profile=lite link keeps its 2/2
+distances. Choose **In-game distances** to leave distance control to the game.
+Servers control multiplayer simulation and how many chunks they send.
+**Reset to Auto** followed by **Apply and reload** clears overrides.
 
 ## Models, textures and display
 
-Open **Display** before joining a server. Pick a resolution and model detail,
-then choose **Apply and reload**. The browser remembers resolution separately
-for each project. Bookmark the URL to keep your distance and detail choices.
-
-- **Auto** uses Fast with the Lite profile and Full detail otherwise.
 - **Fast** skips interpolation between animated texture frames. It draws at most
   two copies of dropped stacks beyond 12 blocks and one beyond 24. Inventory
   counts, held items, other entities and the original texture pixels stay intact.
@@ -38,7 +46,7 @@ for temporary RGBA texture data including mip levels. A larger sprite gets its
 own batch. This excludes the atlas itself, source images and browser overhead.
 Large packs can still exhaust memory.
 
-All devices can choose Auto, 360p, 540p, 720p, 1080p or Native. Presets fit
+All devices can choose Auto, 360p, 540p, 720p, 900p, 1080p or Native. Presets fit
 within the selected dimensions and never upscale past native. Higher settings
 can reduce FPS or cause a crash. [Launch at Auto](https://thecookinguy.github.io/project-stellar-bloom/?auto=1)
 to bypass a saved resolution. Ctrl+Shift+H restores the hidden panel.
