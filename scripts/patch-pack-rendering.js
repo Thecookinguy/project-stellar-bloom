@@ -19,7 +19,7 @@ edit("game/src/main/java/net/lax1dude/eaglercraft/v1_8/minecraft/EaglerHosted", 
 edit("platform-teavm/src/main/java/net/lax1dude/eaglercraft/v1_8/internal/teavm/ClientMain", [
   ["private static native boolean getPerfDebugFlag();",`private static native boolean getPerfDebugFlag();
 
-   @JSBody(params = {}, script = "var p=new URLSearchParams(location.search),m=p.get('packmode');return m==='fast'||(m!=='full'&&p.get('profile')==='lite');")
+   @JSBody(params = {}, script = "if(typeof window!=='undefined'&&window.__gameDisplay26)return window.__gameDisplay26.fast;var p=new URLSearchParams(location.search),m=p.get('packmode');return m==='fast'||(m!=='full'&&(p.get('profile')==='lite'||p.get('profile')==='compact'));")
    private static native boolean fastPackRendering();`],
   ["net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.setEnabled(getPerfDebugFlag());",
    `net.lax1dude.eaglercraft.v1_8.minecraft.EaglerClientPerf.setEnabled(getPerfDebugFlag());

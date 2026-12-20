@@ -23,7 +23,7 @@ edit("platform-teavm/src/main/java/net/" + eag + "internal/teavm/ClientMain", [
   [config, config + "\n            " + hosted + " = stellarDistance();"],
   ["private static native boolean getPerfDebugFlag();", `private static native boolean getPerfDebugFlag();
 
-   @JSBody(params = {}, script = "var p = new URLSearchParams(location.search).get('profile');return p==='extreme'?8:p==='balanced'?6:p==='lite'?2:0;")
+   @JSBody(params = {}, script = "var p=typeof window!=='undefined'&&window.__gameDisplay26?window.__gameDisplay26.profile:new URLSearchParams(location.search).get('profile');return p==='extreme'?8:p==='balanced'?6:p==='compact'?4:p==='lite'?2:0;")
    private static native int stellarDistance();`]
 ]);
 // Apply only at startup, inside the existing preset guard. Manual edits work normally.
@@ -36,7 +36,7 @@ edit(client + "Options", [
       this.isApplyingGraphicsPreset = true;
       try {
          this.renderDistance.set(distance);
-         this.simulationDistance.set(distance == 2 ? 2 : distance == 6 ? 4 : 6);
+         this.simulationDistance.set(distance == 2 ? 2 : distance == 4 ? 3 : distance == 6 ? 4 : 6);
       } finally {
          this.isApplyingGraphicsPreset = false;
       }

@@ -10,9 +10,9 @@ if (!inputFile || !runtimeFile) {
 
 // Keep canvas creation and later resize calculations on the same scale.
 // The CSS canvas remains full size; only its backing resolution is capped.
-const cappedRatio = "var d=win.devicePixelRatio||1;" +
-  "if(/[?&]fullresolution(?:[=&]|$)/.test(win.location.search))return d;" +
-  "var q=win.location.search;" +
+const cappedRatio = "var d=win.devicePixelRatio||1;var display=win.__gameDisplay26;" +
+  "if(display&&display.resolution==='fullresolution')return d;if(!display&&/[?&]fullresolution(?:[=&]|$)/.test(win.location.search))return d;" +
+  "var q=display?'?'+display.resolution+'=1':win.location.search;var plus=/[?&]hd900(?:[=&]|$)/.test(q);" +
   "var ultra=/[?&]ultralite(?:[=&]|$)/.test(q);" +
   "var lite=/[?&]lite(?:[=&]|$)/.test(q);" +
   "var balanced=/[?&]balanced(?:[=&]|$)/.test(q);" +
@@ -20,8 +20,8 @@ const cappedRatio = "var d=win.devicePixelRatio||1;" +
   "var mem=typeof win.navigator.deviceMemory==='number'?win.navigator.deviceMemory:0;" +
   "var cores=typeof win.navigator.hardwareConcurrency==='number'?win.navigator.hardwareConcurrency:0;" +
   "var smallcpu=cores>0&&cores<=4&&(win.innerWidth||0)<=1400&&(mem===0||mem<=8);" +
-  "var mw=ultra?640:lite?960:balanced?1280:hd?1920:mem>0&&mem<=2||smallcpu?640:mem>0&&mem<=4?800:1920;" +
-  "var mh=ultra?360:lite?540:balanced?720:hd?1080:mem>0&&mem<=2||smallcpu?360:mem>0&&mem<=4?450:1080;" +
+  "var mw=ultra?640:lite?960:balanced?1280:plus?1600:hd?1920:mem>0&&mem<=2||smallcpu?640:mem>0&&mem<=4?800:1920;" +
+  "var mh=ultra?360:lite?540:balanced?720:plus?900:hd?1080:mem>0&&mem<=2||smallcpu?360:mem>0&&mem<=4?450:1080;" +
   "var p=win.document.getElementById('game_frame');" +
   "var w=(p&&p.clientWidth)||win.innerWidth||mw;" +
   "var h=(p&&p.clientHeight)||win.innerHeight||mh;" +
