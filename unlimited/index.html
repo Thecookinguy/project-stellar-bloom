@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Stellar Bloom · UnlimitedSMP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#120e21;color:#f9f8ff;font:16px/1.55 system-ui,sans-serif}
+main{width:min(100%,680px)}header,.row,footer{display:flex;align-items:center;gap:16px}header{margin-bottom:36px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;font-size:14px}
+h1{letter-spacing:-.04em;font-size:clamp(32px,6vw,46px);margin:0 0 18px}.row{background:#201932;border:1px solid #403357;border-radius:14px;padding:18px;margin:9px 0;flex-wrap:wrap}.details{flex:1;min-width:0;overflow-wrap:anywhere}
+small{display:block;font-size:13px;color:#c7bde0}output{font-variant-numeric:tabular-nums;color:#e9daff;font-size:14px}
+button{font:inherit;background:#e1cdff;color:#201433;border:0;padding:.55em 1.1em;border-radius:9px;font-weight:600;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+footer{margin-top:24px;justify-content:space-between}#report{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh;overflow:auto}#note{color:#c7bde0;font-size:14px}
+@media(max-width:540px){.details{flex-basis:100%}.row{justify-content:space-between}}
+</style></head><body>
+<main><header><img alt="" src="../assets/stellar-mark.png" width="44" height="44">Stellar Bloom</header>
+<h1>UnlimitedSMP</h1>
+<div id="list"></div>
+<footer><span id="note" role="status">Server status</span><button id="refresh">Refresh</button></footer>
+<section id="report" aria-live="polite" tabindex="0" hidden></section>
+<button id="retry" hidden>Retry</button><button id="cancel" hidden>Stop retrying</button>
+</main>
+<script type="module" src="./list.mjs"></script>
+</body></html>
