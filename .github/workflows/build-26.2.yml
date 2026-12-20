@@ -70,6 +70,8 @@ jobs:
         run: node scripts/patch-distance.js source
       - name: Optimize baked models and animated textures
         run: node scripts/patch-pack-rendering.js source
+      - name: Reduce entity and terrain frame work
+        run: node scripts/patch-entity-cpu.js source
       - name: Restore sound pack from original 26.2 HTML
         run: |
           curl --fail --location --retry 3 --output original-26.2.html \
