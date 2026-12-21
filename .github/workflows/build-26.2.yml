@@ -2,8 +2,8 @@ name: Build Project Stellar Bloom 26.2 HTML
 
 on:
   push:
-    branches: [main]
-    paths: ['assets/**', 'scripts/patch-*.js', 'patches/**']
+    branches: [main, feature/video-pack-toggle]
+    paths: ['assets/**', 'scripts/patch-*.js', 'scripts/DefaultVisualsPack.java', 'patches/**']
   workflow_dispatch:
 
 jobs:
@@ -70,6 +70,8 @@ jobs:
         run: node scripts/patch-distance.js source
       - name: Optimize baked models and animated textures
         run: node scripts/patch-pack-rendering.js source
+      - name: Add video setting for local pack visuals
+        run: node scripts/patch-video-packs.js source
       - name: Restore sound pack from original 26.2 HTML
         run: |
           curl --fail --location --retry 3 --output original-26.2.html \
