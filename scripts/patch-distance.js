@@ -26,7 +26,7 @@ edit("platform-teavm/src/main/java/net/" + eag + "internal/teavm/ClientMain", [
    @JSBody(params = {}, script = "var p=typeof window!=='undefined'&&window.__gameDisplay26?window.__gameDisplay26.profile:new URLSearchParams(location.search).get('profile');return p==='extreme'?8:p==='balanced'?6:p==='compact'?4:p==='lite'?2:0;")
    private static native int stellarDistance();`]
 ]);
-// Apply only at startup, inside the existing preset guard. Manual edits work normally.
+// Startup only. Later distance changes belong to the player.
 const boot = "this.options.applyGraphicsPreset(this.options.graphicsPreset().get());";
 edit(client + "Minecraft", [[boot, boot + "\n      this.options.applyStellarDistance();"]]);
 edit(client + "Options", [
@@ -44,8 +44,7 @@ edit(client + "Options", [
 
    public void applyGraphicsPreset(final GraphicsPreset value) {`]
 ]);
-// Cache only immutable draw descriptors. Section visibility, matrices, atlas,
-// buffer slices, offsets and draw order are still evaluated on every frame.
+// Only draw descriptors survive a frame. Visibility, offsets and buffer slices can change.
 const signature = "public ChunkSectionsToRender prepareChunkRenders(final Matrix4fc modelViewMatrix) {";
 edit(client + "renderer/LevelRenderer", [
   [signature, `private static final ChunkSectionLayer[] STELLAR_LAYERS = ChunkSectionLayer.values();

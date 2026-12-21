@@ -43,8 +43,7 @@ fs.writeFileSync(encoderFile, encoder.replace(marker,
   "texture.setMipRange(target, vs.view().baseMipLevel(), vs.view().baseMipLevel() + vs.view().mipLevels() - 1);"));
 
 console.log("Cached WebGL2 texture mip range updates per texture object");
-// Keep bindings only within one pass. Uploads and texture construction also
-// change the active unit's binding, even when the pipeline hasn't changed.
+// Uploads and texture creation can rebind the active unit within a pipeline.
 const sibling = name => require("node:path").join(require("node:path").dirname(encoderFile), name + ".java");
 const pass = sibling("WebGL2RenderPass");
 const device = sibling("WebGL2Device");
@@ -104,8 +103,7 @@ replaceOnce(encoderFile, callback[0], "uploader.accept(uniformArgument, upload);
 const loop = "for (com.mojang.blaze3d.systems.RenderPass.Draw<T> draw : draws) {";
 replaceOnce(encoderFile, loop, `com.mojang.blaze3d.systems.RenderPass.UniformUploader upload = ${callback[1]};
         ${loop}`);
-// A fresh WebGL2RenderPass is constructed for each pass. Keep scissor state
-// local to it so clears, copies and other passes cannot leave stale state.
+// Scissor state expires with the pass because clears and copies can change it.
 replaceOnce(pass, "private final ScissorState scissorState = new ScissorState();",
   `private final ScissorState scissorState = new ScissorState();
     boolean clipKnown, clipEnabled;
@@ -135,8 +133,7 @@ replaceOnce(encoderFile, `if (renderPass.isScissorEnabled()) {
                 renderPass.clipH = h;
             }
         }`);
-// A run of terrain draws can share a full vertex buffer while varying
-// per-section uniforms and base offsets. Never reorder draws or skip uploads.
+// Consecutive terrain draws may share a buffer, but each section has its own uniforms.
 replaceOnce(encoderFile, loop, `GpuBuffer previousVertex = null;
         GpuBufferSlice fullSlice = null;
         ${loop}`);

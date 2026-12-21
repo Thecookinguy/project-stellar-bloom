@@ -13,8 +13,7 @@ function edit(file, changes) {
   fs.writeFileSync(path,s);
 }
 
-// Preserve the exact half-block expansion without constructing temporary boxes.
-// Keep the special fallback and the leash union on their original slow paths.
+// The leash test still needs the union of both bounding boxes.
 edit(renderer+"culling/Frustum",[
   ["public boolean isVisible(final AABB bb) {",`public boolean visibleBounds(double x, double y, double z, double X, double Y, double Z) {
       int result = this.cubeInFrustum(x, y, z, X, Y, Z);
@@ -72,8 +71,7 @@ edit(renderer+"chunk/ChunkSectionsToRender",[
   ["renderPass.setPipeline(wireframe", "if (this.drawGroupsPerLayer.get(layer).isEmpty()) continue;\n            renderPass.setPipeline(wireframe"]
 ]);
 
-// Keep the X-fastest traversal used by betweenClosed, including for negative origins.
-// A mutable cursor is local to the compile job, just like the original iterator.
+// Match betweenClosed order (X, then Y, then Z) with one cursor per compile job.
 edit(renderer+"chunk/SectionCompiler",[
   ["BlockPos maxPos = minPos.offset(15, 15, 15);", "BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();"],
   ["for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {",`for (int cell = 0; cell < 4096; ++cell) {

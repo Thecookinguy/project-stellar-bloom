@@ -11,8 +11,7 @@ function patch(file, changes) {
   fs.writeFileSync(file, s);
 }
 
-// Terrain changes the vertex offset per section, but the format stays constant.
-// Keep metadata on the existing VAO entry, never retain a GPU buffer or slice.
+// VAO entries cache the layout. Buffer offsets vary by section.
 patch(vao, [
   ["public static final class Entry {", `private static final class Layout {
         final int slot, stride, divisor, channels, type, offset;
@@ -86,8 +85,7 @@ patch(mesh, [
          }`]
 ]);
 
-// Most individual text runs use one texture/pipeline. Allocate fallback maps
-// only for extra batches and preserve the original per-run draw ordering.
+// Single-texture runs avoid a batch map. Mixed runs retain draw order.
 patch(gui, [
   [/final Map<RenderPipeline, Map<GpuTextureView, GlyphRenderState>> batches = new IdentityHashMap<>\(\);\s*text.ensurePrepared\(\).visit\(new Font.GlyphVisitor\(\) \{/, `text.ensurePrepared().visit(new Font.GlyphVisitor() {
             private RenderPipeline firstPipeline;

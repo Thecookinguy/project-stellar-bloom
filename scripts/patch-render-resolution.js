@@ -8,8 +8,7 @@ if (!inputFile || !runtimeFile) {
   throw new Error("Usage: node patch-render-resolution.js PlatformInput.java PlatformRuntime.java");
 }
 
-// Keep canvas creation and later resize calculations on the same scale.
-// The CSS canvas remains full size; only its backing resolution is capped.
+// Startup and resize must agree on backing resolution. CSS size stays unchanged.
 const cappedRatio = "var d=win.devicePixelRatio||1;var display=win.__gameDisplay26;" +
   "if(display&&display.resolution==='fullresolution')return d;if(!display&&/[?&]fullresolution(?:[=&]|$)/.test(win.location.search))return d;" +
   "var q=display?'?'+display.resolution+'=1':win.location.search;var plus=/[?&]hd900(?:[=&]|$)/.test(q);" +

@@ -54,7 +54,7 @@ edit(client+"item/ItemStackRenderState", [
          return this.quads;`],
   ["tints, this.quads, this.foilType","tints, this.bakedQuads != null ? this.bakedQuads : this.quads, this.foilType"]
 ]);
-// Keep at least one visible copy of every dropped stack and leave other entities alone.
+// Distance affects dropped stack copies only.
 edit(client+"entity/ItemEntityRenderer",[
   ["state.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);",`state.extractItemGroupRenderState(entity, entity.getItem(), this.itemModelResolver);
       if (${flag} && state.count > 1) {
@@ -62,7 +62,7 @@ edit(client+"entity/ItemEntityRenderer",[
          else if (state.distanceToCameraSq > 12.0 * 12.0) state.count = Math.min(2, state.count);
       }`]
 ]);
-// Preserve every animation frame and its duration. Fast mode omits intermediate blends.
+// Fast mode skips interpolation without changing frame timing.
 edit(client+"texture/SpriteContents",[
   ["frameRowSize, metadata.interpolatedFrames());",`frameRowSize, !${flag} && metadata.interpolatedFrames());`]
 ]);
@@ -89,8 +89,7 @@ edit(client+"texture/TextureAtlas",[
   ["this.animatedTexturesStates = List.of();", "this.pendingSprites = new SpriteContents.AnimationState[0];\n      this.animatedTexturesStates = List.of();"]
 ]);
 
-// Bound temporary GPU objects during the static atlas upload. Keep the original
-// per-level uniforms, padding and blit pipeline. One full view covers every mip.
+// The batch budget covers scratch textures across all mip levels.
 {
   const file = client + "texture/TextureAtlas";
   const src = fs.readFileSync(root + "/" + file + ".java","utf8").replaceAll("\r\n","\n");
