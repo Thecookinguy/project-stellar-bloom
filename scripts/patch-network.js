@@ -13,29 +13,29 @@ function patch(file, edits) {
 }
 patch("minecraft/network/Connection", [
   ["private @Nullable Runnable eaglerTransportPump;",`private @Nullable Runnable eaglerTransportPump;
-   private @Nullable Runnable betweenTicks;
+   private @Nullable Runnable beforeTasks;
 
-   public void setBetweenTicks(Runnable receive) {
-      this.betweenTicks = receive;
+   public void setBeforeTasks(Runnable receive) {
+      this.beforeTasks = receive;
    }
 
-   public void receiveBetweenTicks(PacketListener current) {
-      if (this.betweenTicks != null && this.packetListener == current && this.isConnected()) {
-         this.betweenTicks.run();
+   public void receiveBeforeTasks(PacketListener current) {
+      if (this.beforeTasks != null && this.packetListener == current && this.isConnected()) {
+         this.beforeTasks.run();
       }
    }`],
-  ["this.eaglerTransportPump = pump;", "this.betweenTicks = null;\n      this.eaglerTransportPump = pump;"],
-  ["this.eaglerTransportPump = null;", "this.eaglerTransportPump = null; this.betweenTicks = null;",2]
+  ["this.eaglerTransportPump = pump;", "this.beforeTasks = null;\n      this.eaglerTransportPump = pump;"],
+  ["this.eaglerTransportPump = null;", "this.eaglerTransportPump = null; this.beforeTasks = null;",2]
 ]);
 patch(sockets+"WebSocketPacketBridge", [
   ["this.connection.setEaglerTransport(this::pump, this::close, eaglerFrames ? this::drainOutbound : null);",
    `this.connection.setEaglerTransport(this::pump, this::close, eaglerFrames ? this::drainOutbound : null);
-        if (eaglerFrames) this.connection.setBetweenTicks(this::receiveSmallBatch);`],
+        if (eaglerFrames) this.connection.setBeforeTasks(this::receiveSmallBatch);`],
   ["public void pump() {",`private void receiveSmallBatch() {
         if (closed || socket.getState() != EnumEaglerConnectionState.CONNECTED) return;
         int pending = socket.availableFrames();
-        // Bulk chunk traffic keeps the normal tick budget and batching.
-        if (pending > 0 && pending <= 8) pump(true);
+        // Drain a FIFO prefix even if more packets remain. Leave severe backlogs to the tick.
+        if (pending > 0 && pending < 512) pump(true);
     }
 
     public void pump() {
@@ -43,15 +43,18 @@ patch(sockets+"WebSocketPacketBridge", [
     }
 
     private void pump(boolean extra) {`],
-  ["int frameLimit = WebSocketPumpPolicy.frameLimit(queuedAtStart);","int frameLimit = extra ? 8 : WebSocketPumpPolicy.frameLimit(queuedAtStart);"],
+  ["int frameLimit = WebSocketPumpPolicy.frameLimit(queuedAtStart);","int frameLimit = extra ? 16 : WebSocketPumpPolicy.frameLimit(queuedAtStart);"],
   ["long timeBudgetMillis = WebSocketPumpPolicy.timeBudgetMillis(queuedAtStart);","long timeBudgetMillis = extra ? 1L : WebSocketPumpPolicy.timeBudgetMillis(queuedAtStart);"],
-  ["Math.max(64 * 1024, framedLength)", "Math.max(extra ? 2048 : 64 * 1024, framedLength)"]
+  ["int frames = 0;", "int frames = 0;\n        int remainingBytes = 16384;"],
+  ["++frames;", "++frames;\n            if (extra) remainingBytes -= frame.getLength();"],
+  ["if (frames >= frameLimit) {", "if (frames >= frameLimit || (extra && remainingBytes <= 0)) {"],
+  ["Math.max(64 * 1024, framedLength)", "Math.max(extra || queuedAtStart <= 16 ? 2048 : 64 * 1024, framedLength)"]
 ]);
 patch("minecraft/client/Minecraft", [
   ['profiler.push("scheduledPacketProcessing");',`profiler.push("scheduledPacketProcessing");
-            if (ticksToDo == 0 && this.level != null && this.packetProcessor.queuedPacketCount() == 0) {
+            if (this.level != null && this.packetProcessor.queuedPacketCount() == 0) {
                ClientPacketListener play = this.getConnection();
-               if (play != null) play.getConnection().receiveBetweenTicks(play);
+               if (play != null) play.getConnection().receiveBeforeTasks(play);
             }`]
 ]);
 patch(sockets+"EaglerXStatusQuery",[

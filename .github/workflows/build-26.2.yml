@@ -72,7 +72,9 @@ jobs:
         run: node scripts/patch-pack-rendering.js source
       - name: Add video setting for local pack visuals
         run: node scripts/patch-video-packs.js source
-      - name: Receive small WSS batches between game ticks
+      - name: Reduce terrain and entity rendering work
+        run: node scripts/patch-world-render.js source
+      - name: Drain bounded WSS batches before scheduled tasks
         run: node scripts/patch-network.js source
       - name: Restore sound pack from original 26.2 HTML
         run: |
