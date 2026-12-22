@@ -17,6 +17,17 @@ source = source.replace(marker, `${marker}
       // Add configured featured servers to existing and new browser profiles.
       // A saved address is left alone so players keep their own settings.
       boolean addedFeaturedServer = false;
+      ServerData legacy = this.servers.get("Unlimitedsmp.dedyn.io");
+      if (legacy != null && "UnlimitedSMP (Relay)".equals(legacy.name)) {
+         String direct = "wss://unlimitedsmp.dedyn.io:25565/";
+         if (this.servers.get(direct) == null) {
+            legacy.ip = direct;
+            legacy.setConnectionMode(ServerData.ConnectionMode.EAGLERX);
+         } else {
+            this.servers.remove(legacy);
+         }
+         addedFeaturedServer = true;
+      }
       for (net.lax1dude.eaglercraft.v1_8.internal.IClientConfigAdapter.DefaultServer entry
             : EagRuntime.getConfiguration().getDefaultServerList()) {
          if (this.servers.get(entry.addr) != null) continue;

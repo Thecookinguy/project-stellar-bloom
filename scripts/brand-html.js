@@ -37,7 +37,7 @@ if ((html.match(bootImage) || []).length !== 1) throw new Error("Expected one bo
 html = html.replace(bootImage, "");
 replaceOnce(
   'window.eaglercraftXOpts = {\n\t\t\tcontainer: "game_frame",',
-  'window.eaglercraftXOpts = {\n\t\t\tservers: [\n\t\t\t\t{ name: "UnlimitedSMP (Relay)", addr: "Unlimitedsmp.dedyn.io" },\n\t\t\t\t{ name: "UnlimitedSMP (WSS)", addr: "wss://dol8uzq3t49zd.cloudfront.net/" }\n\t\t\t],\n\t\t\tcontainer: "game_frame",'
+  'window.eaglercraftXOpts = {\n\t\t\tservers: [\n\t\t\t\t{ name: "UnlimitedSMP (WSS)", addr: "wss://dol8uzq3t49zd.cloudfront.net/" },\n\t\t\t\t{ name: "UnlimitedSMP (Backup)", addr: "wss://unlimitedsmp.dedyn.io/" },\n\t\t\t\t{ name: "UnlimitedSMP (Relay)", addr: "wss://unlimitedsmp.dedyn.io:25565/" }\n\t\t\t],\n\t\t\tcontainer: "game_frame",'
 );
 
 replaceOnce('</body>', `
