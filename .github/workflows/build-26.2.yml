@@ -76,6 +76,8 @@ jobs:
         run: node scripts/patch-world-render.js source
       - name: Drain bounded WSS batches before scheduled tasks
         run: node scripts/patch-network.js source
+      - name: Wake the game loop on direct WebSocket arrivals
+        run: node scripts/patch-wakeup.js source
       - name: Restore sound pack from original 26.2 HTML
         run: |
           curl --fail --location --retry 3 --output original-26.2.html \
